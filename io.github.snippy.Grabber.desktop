@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Grabber
+GenericName=Audio Recorder
+Comment=Record system audio, view live captions and transcribe files
+Exec=grabber
+Icon=io.github.snippy.Grabber
+Terminal=false
+StartupNotify=true
+StartupWMClass=io.github.snippy.Grabber
+Categories=AudioVideo;Audio;Recorder;
+Keywords=Audio;Record;Whisper;Transcription;Captions;

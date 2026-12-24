@@ -1,0 +1,12 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Id": "io.github.snippy.grabber.meter",
+        "Name": "Grabber Live",
+        "Description": "Launch Grabber and follow system audio with six animated bars",
+        "Icon": "audio-input-microphone",
+        "Category": "Multimedia",
+        "Version": "1.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

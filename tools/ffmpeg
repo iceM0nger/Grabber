@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+base=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+if [ "${GRABBER_BUNDLED_FFMPEG:-0}" != 1 ] && [ -d "$base/runtime" ]; then base="$base/runtime"; fi
+binary="$base/libexec/${0##*/}"
+# The CachyOS builds need the matching loader when launched inside Distrobox.
+host=/run/host/usr
+if [ -x "$host/lib/ld-linux-x86-64.so.2" ] && [ -f /run/host/etc/arch-release ]; then
+    exec "$host/lib/ld-linux-x86-64.so.2" --library-path "$base/lib:$host/lib:$host/lib/libproxy:$host/lib/pulseaudio:$host/lib/samba" "$binary" "$@"
+fi
+export LD_LIBRARY_PATH="$base/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+exec "$binary" "$@"

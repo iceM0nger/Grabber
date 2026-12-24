@@ -1,0 +1,48 @@
+# Python caches and local development environments
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# Locally installed Whisper models and platform-specific binaries
+/whisper.cpp/models/
+/whisper.cpp/bin/
+/whisper.cpp/lib/
+/whisper.cpp/build/
+
+# Incomplete downloads
+*.part
+
+# Local one-time module setup request
+/.install-essentials-once
+
+# Private model copies, local runtimes and isolated modules
+/models/
+/runtimes/
+/modules/
+/.grabber/
+/whisper-source/
+
+# Local media executables, libraries and Python packages
+/tools/libexec/
+/tools/lib/
+/tools/python/
+
+/tools/runtime/
+**/.grabber-old-*
+**/.grabber-stage-*
+
+# Local notes, tokens and recordings
+/AGENTS.md
+/BUG-Zen-grouped-windows.md
+.env
+.env.*
+*.key
+*.pem
+*.log
+*.wav
+*.flac
+*.mp3
+*.mp4
+*.mkv
+/whisper.cpp/

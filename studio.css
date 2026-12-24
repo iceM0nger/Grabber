@@ -1,0 +1,155 @@
+window.grabber { background-color: transparent; }
+.grabber .studio {
+  background-color: #090e19;
+  background-image: radial-gradient(ellipse at 10% 0%, rgba(32,117,148,.15), transparent 55%),
+                    radial-gradient(ellipse at 98% 86%, rgba(94,59,160,.12), transparent 65%);
+  color: #e5eefc;
+}
+.grabber .studio headerbar { background: transparent; box-shadow: none; }
+.grabber .brand {
+  font-family: "Inter", "Noto Sans", sans-serif;
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: 1.1px;
+  color: #e1fbff;
+  text-shadow: 0 2px 3px #040b1e, 0 0 10px rgba(62,223,248,.44);
+}
+.grabber .studio .capture-tabs {
+  border-radius: 14px 14px 0 0;
+  border-bottom-width: 0;
+  padding-bottom: 0;
+  background: rgba(6,15,34,.86);
+  border-color: rgba(125,194,249,.42);
+}
+.grabber .studio .capture-tabs button { border-radius: 10px 10px 0 0; }
+.grabber .studio .capture-tabs button:checked {
+  background: linear-gradient(110deg, #123449, #27264d);
+  color: #a4f6ff;
+}
+.grabber .studio .capture-tabs button:disabled { opacity: .85; }
+.grabber .monitor {
+  border-radius: 20px;
+  border: 1px solid #2a435b;
+  background: linear-gradient(120deg, #102436, #10182a 48%, #1b1933);
+  padding: 14px 18px 16px;
+  box-shadow: inset 0 1px rgba(153,220,255,.07), 0 6px 16px rgba(0,0,0,.2);
+}
+.grabber .status {
+  color: #66f4d5;
+  background: rgba(57,242,196,.09);
+  border: 1px solid rgba(57,242,196,.2);
+  border-radius: 20px;
+  padding: 5px 11px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.grabber .recording .status {
+  color: #ff91a2;
+  background: rgba(255,66,103,.13);
+  border-color: rgba(255,104,130,.4);
+}
+.grabber .clock {
+  font-family: monospace;
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #f0f7ff;
+}
+.grabber .readout { font-family: monospace; color: #bad6f4; font-size: 12px; }
+.grabber .source { color: #9fb6d3; font-size: 11px; font-weight: 700; letter-spacing: 1.4px; }
+.grabber .meter trough, .grabber .meter progress { min-height: 5px; border-radius: 4px; }
+.grabber .meter trough { background: #28334a; }
+.grabber .meter progress { background: linear-gradient(to right, #48e4d7, #5cbaff, #ac92ff); }
+.grabber .transport button, .grabber .file-actions button {
+  background: #1a263b;
+  color: #e4ecfc;
+  border: 1px solid #32425d;
+  border-radius: 13px;
+  padding: 7px 12px;
+  min-height: 31px;
+  font-weight: 700;
+}
+.grabber .transport button:hover, .grabber .file-actions button:hover { background: #263752; }
+.grabber .transport button:disabled, .grabber .file-actions button:disabled {
+  opacity: 1; background: #141d2e; color: #8190a9; border-color: #243049;
+}
+.grabber .transport .record:not(:disabled) {
+  background: linear-gradient(105deg, #52ecdc, #65c6ff);
+  color: #031724;
+  border-color: transparent;
+  box-shadow: 0 3px 14px rgba(52,205,245,.16);
+}
+.grabber .transport .record:hover:not(:disabled) { background: #8bf8ef; }
+.grabber .transport .stop:not(:disabled) { background: #ff758e; color: #2a0611; border-color: transparent; }
+.grabber .transport .stop:hover:not(:disabled) { background: #ffa1b0; }
+.grabber .transport button:active, .grabber .file-actions button:active { opacity: .8; }
+.grabber .tabs { background: #0c1322; border-radius: 14px; padding: 4px; border: 1px solid #26334b; }
+.grabber .tabs button {
+  color: #a2b3cf; background: transparent; border-radius: 10px;
+  box-shadow: none; border: none; padding: 4px 10px; min-height: 28px; font-weight: 600;
+}
+.grabber .tabs button:hover { background: #172236; color: white; }
+.grabber .tabs button:checked { color: #81ecff; background: #193249; box-shadow: inset 0 0 0 1px #27546d; }
+.grabber .workspace .boxed-list { background-color: #131e31; border-radius: 15px; box-shadow: inset 0 0 0 1px #27334c; }
+.grabber .workspace .boxed-list > row { color: #e4ebf9; }
+.grabber .workspace switch:checked { background: #63dbed; color: #0c1a2a; }
+.grabber .workspace switch:checked slider { background: #0d2332; }
+.grabber .paper { background: #0b1321; border: 1px solid #293953; border-radius: 15px; }
+.grabber textview.transcript, .grabber textview.transcript text {
+  background: transparent; color: #e2eeff; font-size: 17px;
+}
+.grabber .waiting { color: #a2b7d2; }
+.grabber .feedback { color: #9bddef; }
+.grabber button.pause {
+  min-width: 76px;
+  border-radius: 13px;
+  background: #192b44;
+  color: #a4f6ff;
+  font-weight: 700;
+}
+.grabber button.pause:hover { background: #294265; }
+.grabber button.pause.paused { background: #65e8dc; color: #071824; }
+.grabber button.pause:disabled { opacity: .48; }
+.grabber .caption-save > button {
+  background: #193249;
+  color: #81ecff;
+  border-radius: 13px;
+  font-weight: 700;
+}
+.grabber .caption-save > button:hover { background: #294265; }
+.grabber .caption-save:disabled { opacity: .48; }
+.audio-flow {
+  background: linear-gradient(140deg, #0d2332, #15172d);
+  border-radius: 18px;
+  padding: 18px 10px;
+}
+.audio-flow label {
+  border-radius: 11px;
+  padding: 9px 5px;
+  font-weight: 600;
+  color: #def6ff;
+  background: #193449;
+  border: 1px solid #326080;
+}
+.audio-flow .hub {
+  background: linear-gradient(108deg, #63f4da, #9fb3ff);
+  color: #061928;
+  font-weight: 800;
+}
+.grabber .workspace expander > title { padding: 8px; color: #97e7fd; font-weight: 700; }
+.grabber .workspace .paper textview, .grabber .workspace .paper textview text {
+  background: transparent; color: #e2eeff;
+}
+.grabber .update-table .heading { color: #82e4f6; font-size: 15px; }
+.grabber .update-table button { padding: 4px 12px; min-height: 26px; border-radius: 9px; }
+.grabber .update-table button.suggested-action { background: #79e1dc; color: #0c1930; }
+.grabber .update-table button.suggested-action:hover { background: #b6fcf0; }
+.grabber .video-download {
+  background: linear-gradient(128deg, #112438, #111729 62%, #191932);
+  border: 1px solid #26435b;
+  border-radius: 18px;
+  padding: 14px;
+}
+.grabber .video-download entry { background: #0a1221; color: #e0efff; border-radius: 10px; }
+.grabber .video-download button.suggested-action { background: #6de6d4; color: #071824; font-weight: 700; }
+.grabber .video-download progress { background: linear-gradient(90deg, #61eed3, #55acff, #ac88fe); }

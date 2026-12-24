@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0">
+  <kcfgfile name=""/>
+  <group name="General">
+    <entry name="launchers" type="StringList"/>
+    <entry name="initialized" type="Bool"><default>false</default></entry>
+    <entry name="showOnlyCurrentDesktop" type="Bool"><default>true</default></entry>
+    <entry name="showOnlyCurrentScreen" type="Bool"><default>false</default></entry>
+    <entry name="showOnlyCurrentActivity" type="Bool"><default>true</default></entry>
+    <entry name="animationsEnabled" type="Bool"><default>true</default></entry>
+    <!-- 0 continuous, 1 under the pointer, 2 still picture -->
+    <entry name="animationMode" type="Int"><default>1</default><min>0</min><max>2</max></entry>
+    <entry name="animationSpeed" type="Int"><default>100</default><min>25</min><max>300</max></entry>
+    <!-- desktop-id=animation, or desktop-id=none -->
+    <entry name="animationChoices" type="StringList"/>
+  </group>
+</kcfg>

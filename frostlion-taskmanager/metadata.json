@@ -1,0 +1,13 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Id": "org.frostlion.taskmanager",
+        "Name": "FrostLion Task Manager",
+        "Description": "Pinned launchers, running windows and a live Grabber meter",
+        "Icon": "preferences-system-windows",
+        "Category": "Windows and Tasks",
+        "Version": "0.2.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-Provides": ["org.kde.plasma.multitasking"]
+}
