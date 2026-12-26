@@ -2,10 +2,19 @@
   <img src="io.github.snippy.Grabber.png" width="100" alt="Grabber app icon">
   <h1>Grabber</h1>
   <p>Record Linux desktop audio, translate live captions and combine the video and audio tracks you choose.</p>
-  <p>Created by <a href="https://github.com/iceM0nger"><strong>iceM0nger</strong></a> with AI contributors <strong>Snippy (ChatGPT)</strong> and <strong>Claude</strong>.</p>
-  <p><a href="#live-translation">Live translation</a> · <a href="#get-started">Get started</a> · <a href="#gallery">Gallery</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="THANKS.md">Credits</a> · <a href="frostlion-taskmanager/">FrostLion Task Manager</a></p>
+  <p><a href="#live-translation">Live translation</a> · <a href="#get-started">Get started</a> · <a href="#gallery">Gallery</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="#contributors">Contributors</a> · <a href="THANKS.md">Credits</a> · <a href="frostlion-taskmanager/">FrostLion Task Manager</a></p>
   <a href="docs/screenshots/audio.png"><img src="docs/screenshots/audio.png" width="620" alt="Grabber showing the live system output meter and scrolling captions"></a>
 </div>
+
+## Contributors
+
+<table align="center">
+<tr>
+<td align="center" width="210"><a href="https://github.com/iceM0nger"><img src="https://avatars.githubusercontent.com/u/11286566?v=4" width="88" alt="iceM0nger"><br><strong>iceM0nger</strong></a><br>Founder &amp; project lead<br><sub>Creator of Grabber</sub></td>
+<td align="center" width="210"><a href="docs/avatars/snippy.webp"><img src="docs/avatars/snippy.webp" width="88" alt="Snippy, the arctic fox"><br><strong>Snippy</strong></a><br>AI development &amp; design<br><sub>ChatGPT · OpenAI</sub></td>
+<td align="center" width="210"><a href="docs/avatars/claude.webp"><img src="docs/avatars/claude.webp" width="88" alt="Claude, the amber star"><br><strong>Claude</strong></a><br>AI development<br><sub>Anthropic</sub></td>
+</tr>
+</table>
 
 ## Live translation
 
