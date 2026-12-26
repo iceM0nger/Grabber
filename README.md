@@ -1,10 +1,22 @@
 <div align="center">
   <img src="io.github.snippy.Grabber.png" width="100" alt="Grabber app icon">
   <h1>Grabber</h1>
-  <p>Record Linux desktop audio, follow live captions and build a video from the tracks you choose.</p>
-  <p><a href="#get-started">Get started</a> · <a href="#gallery">Gallery</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="THANKS.md">Credits</a> · <a href="frostlion-taskmanager/">FrostLion Task Manager</a></p>
+  <p>Record Linux desktop audio, translate live captions and combine the video and audio tracks you choose.</p>
+  <p><a href="#live-translation">Live translation</a> · <a href="#get-started">Get started</a> · <a href="#gallery">Gallery</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="THANKS.md">Credits</a> · <a href="frostlion-taskmanager/">FrostLion Task Manager</a></p>
   <a href="docs/screenshots/audio.png"><img src="docs/screenshots/audio.png" width="620" alt="Grabber showing the live system output meter and scrolling captions"></a>
 </div>
+
+## Live translation
+
+**New in [0.62.0](CHANGELOG.md)** · Follow speech in its original language, read a translation, or compare the two as you listen. In **Captions → Show**, pick a view and a target language.
+
+| Original | Translation | Both |
+| --- | --- | --- |
+| Hello, how are you today? | Здравейте, как сте днес? | Hello, how are you today?<br>Здравейте, как сте днес? |
+
+Grabber translates each phrase after Whisper finishes it. In **Both**, the translation appears in teal beneath the original, even if the speaker has already moved on. Switching to **Original** stops translation and keeps the transcript.
+
+**Target languages** · Bulgarian, English, Russian, German, French, Spanish, Italian and Japanese. Changing the target affects new phrases.
 
 ## Features
 
@@ -12,7 +24,9 @@
 | --- | --- |
 | **Audio Grabber** | Watch the level meter, record system output, split on silence or save a segment while recording continues. |
 | **Captions** | Follow speech without saving a recording. Lock the detected language, choose one yourself or allow switching. Pause, clear, scroll back and jump to the latest line. |
-| **Lyrics and files** | Add ♪ markers, save plain TXT or timed LRC, and transcribe a recording or imported media file with a separate Whisper model. LRC times are approximate. |
+| **Live translation** | Translate locally with the on-device Chat module, Ollama or llama.cpp. Choose Original, Translation or Both. |
+| **Caption exports** | Save the visible languages as plain TXT or timed LRC. In Both, each pair shares the same audio timestamp. |
+| **Lyrics and files** | Add ♪ markers and transcribe a recording or imported media file with a separate Whisper model. LRC times are approximate. |
 | **Video Grabber** | Inspect a URL, compare codecs and bitrates, pick a video stream and one or more audio streams, then merge with FFmpeg. Export just the audio, trim a clip or include subtitles and chapters. |
 | **Screen recording** | Hand a screen, window or rectangular region to KDE Spectacle for recording and saving. |
 | **AI** | Compare a Whisper transcript with Gemma listening to the same 20 seconds. Translate, summarize, isolate vocals, identify sounds or label speaker turns with optional modules. |
@@ -36,6 +50,7 @@ Launch as your regular desktop user. The first run registers a launcher pointing
 
 - **Record audio** — Play something, check that the meter moves, choose a format and folder, then press **Record**. Grabber monitors system output while open. Captions can run independently of recording.
 - **Enable captions** — Open **Settings → Updates** and check for updates. Install a Whisper model before building the Whisper engine so it can test the build. Start with Base EN for English or choose Large V3 Turbo for multilingual captions. Install Git, GCC, CMake and Ninja for local builds. Restart to refresh the model list.
+- **Translate live** — Install **Chat** under **AI → Modules and downloads**, select **On device**, then choose **Both** or **Translation** in Captions. With the Mistral runtime, Grabber uses Gemma E4B when installed. Otherwise it uses the Chat model. You can also select a local Ollama or llama.cpp server in AI. Live translation excludes cloud providers. Check important wording against the original.
 - **Choose video tracks** — Install yt-dlp and Deno. Paste a URL you have permission to download and click **Inspect**. For multiple languages try MKV, select a video and the audio tracks you want, then choose **Merge & save**. Only use advanced command options you trust.
 - **Try local AI** — Install uv, then open **AI → Modules and downloads**. Install only the modules you need. [Speaker diarization](https://huggingface.co/pyannote/speaker-diarization-community-1) requires accepting the model terms. Model weights and third-party executables are separate downloads.
 

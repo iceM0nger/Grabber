@@ -7,6 +7,7 @@ import shutil
 from threading import Thread
 
 import direct_audio
+from live_translation import Translator
 from media_tools import NAMES, tool
 
 from gi.repository import Adw, GLib, Gtk
@@ -79,6 +80,9 @@ def section(parent, title, expanded=False):
 
 
 class Studio:
+    translator = None
+    mirror = True
+
     def __init__(self, win, page, detector):
         self.win, self.detector = win, detector
         self.job = self.path = self.stream = None
@@ -145,7 +149,7 @@ class Studio:
         if lang in LANGUAGES:
             self.language.set_selected(LANGUAGES.index(lang))
         self.live = Gtk.ToggleButton(label="Live translation")
-        self.live.set_tooltip_text("Translate new completed captions through a local server")
+        self.live.set_tooltip_text("Translate completed phrases locally and show them in Captions")
         page.append(row(button("Use captions", self.use_captions),self.language,self.live))
         pair = box(False)
         left,right = box(),box()
@@ -165,6 +169,8 @@ class Studio:
         for field in (self.source, self.model, self.endpoint, self.key):
             field.connect("changed", self.forget)
         self.live.connect("toggled",self.toggle_stream)
+        self.model.connect("changed", lambda *_: self.live.set_active(False))
+        self.language.connect("notify::selected", self.change_language)
         provider = self.prefs.get("provider")
         if provider in ("On device",*LOCAL):
             self.provider.set_selected(ENGINES.index(provider))
@@ -277,6 +283,7 @@ class Studio:
         if self.job or (self.stream and not streaming):
             self.status.set_text("Stop live translation or wait for the current job.")
             return
+        session = self.session
         self.job = job = Job()
         self.stop.set_sensitive(True)
         self.status.set_text(title)
@@ -286,16 +293,22 @@ class Studio:
                     self.status.set_text(text)
             GLib.idle_add(show)
         def finish(data, failure):
-            if self.win.closing:
+            if self.win.closing or self.job is not job:
                 return
             self.job = None
             self.stop.set_sensitive(False)
-            self.inventory()
+            if streaming and session != self.session:
+                self.status.set_text("Listening for new completed captions…")
+                self.win.translation_row.set_subtitle(self.stream_name + " · Listening")
+                self.drain()
+                return
+            if not streaming:
+                self.inventory()
             if job.stopped.is_set():
                 self.status.set_text("Cancelled.")
             elif failure:
                 if streaming:
-                    self.live.set_active(False)
+                    self.translation_error(failure)
                 self.status.set_text(failure)
             else:
                 self.status.set_text("Done")
@@ -432,7 +445,8 @@ class Studio:
 
     def use_captions(self):
         self.live.set_active(False)
-        self.source.set_text(read(self.win.transcript.get_buffer()))
+        buf = self.win.transcript.get_buffer()
+        self.source.set_text(buf.get_text(*buf.get_bounds(), False))
 
     def reset(self):
         self.clear_clip()
@@ -487,49 +501,100 @@ class Studio:
             self.confirm("Send text online?",f"{host}\n\nSend the source ({len(context)} characters), request "
                          f"and {len(past)} previous messages. No audio is sent. API fees may apply.","Send once",launch)
 
-    def toggle_stream(self,*_):
+    def translation_error(self, message):
+        self.live.set_active(False)
+        self.win.translation_row.set_subtitle(GLib.markup_escape_text(message))
+        self.status.set_text(message)
+
+    def toggle_stream(self, *_):
         self.session += 1
         self.pending.clear()
+        if self.stream and self.job:
+            self.job.stop()
+            self.job = None
+            self.stop.set_sensitive(False)
+        if self.translator:
+            self.translator.close()
+            self.translator = None
         self.stream = None
         if not self.live.get_active():
+            self.win.translation_row.set_subtitle("Translate new phrases locally")
             self.status.set_text("Live translation off.")
             return
-        if self.job or current(self.provider) not in LOCAL or not self.win.live.get_active():
-            self.live.set_active(False)
-            self.status.set_text("Enable live captions and choose local Ollama or llama.cpp for live translation.")
+        if self.job:
+            self.translation_error("Wait for the current AI job to finish.")
             return
+        if not self.win.live.get_active():
+            self.translation_error("Turn on live captions first.")
+            return
+        provider = current(self.provider)
+        if provider not in ("On device", *LOCAL):
+            self.translation_error("Choose On device, Ollama or llama.cpp in AI.")
+            return
+        if provider == "On device":
+            try:
+                self.translator = Translator()
+            except (OSError, ValueError) as exc:
+                self.translation_error(str(exc))
+                return
         self.stream = self.settings()
-        self.source.set_text("")
-        self.result.set_text("")
+        self.stream_name = self.translator.name if self.translator else provider
+        # Switching caption modes must not erase a separate AI draft.
+        self.mirror = self.win.caption_mode.get_selected() == 0
+        if self.mirror:
+            self.source.set_text("")
+            self.result.set_text("")
         self.status.set_text("Listening for new completed captions…")
+        self.win.translation_row.set_subtitle(self.stream_name + " · Listening")
+
+    def change_language(self, *_):
+        if self.stream:
+            self.settings()
+            self.win.translation_row.set_subtitle(self.stream_name + " · New phrases only")
 
     def clear_live(self):
         if self.stream:
             self.session += 1
             self.pending.clear()
-            self.source.set_text("")
-            self.result.set_text("")
+            if self.mirror:
+                self.source.set_text("")
+                self.result.set_text("")
 
-    def caption(self,text):
-        if self.stream and text.strip():
-            if len(self.pending)>=40:
-                self.live.set_active(False)
-                self.status.set_text("Translation fell behind. Original captions are still available.")
+    def caption(self, text, index=None, musical=False):
+        if self.stream and text.strip() and not text.startswith("[Audio skipped"):
+            if len(self.pending) >= 40:
+                self.translation_error("Translation fell behind. Original captions are still available.")
                 return
-            self.pending.append(text)
+            self.pending.append((text, index, musical, current(self.language)))
             self.drain()
 
     def drain(self):
         if self.job or not self.stream or not self.pending:
             return
-        session,cfg = self.session,self.stream
-        text = self.pending.popleft()
-        prompt = f"Translate into {current(self.language)}. Return only the translation."
+        session, cfg = self.session, self.stream
+        text, index, musical, language = self.pending.popleft()
+        translator = self.translator
+        if index is not None:
+            self.win.translation_row.set_subtitle(self.stream_name + " · Translating…")
+
+        def translate(job, _):
+            if translator:
+                answer = translator.translate(text, language)
+            else:
+                prompt = f"Translate into {language}. Return only the translation."
+                answer = respond(job, *cfg, text, prompt)
+            return " ".join(answer.split())
+
         def done(translated):
-            if session==self.session:
-                for buf,value in [(self.source,text),(self.result,translated)]:
-                    buf.insert(buf.get_end_iter(),value+"\n")
-        self.start("Translating…",lambda job,_:respond(job,*cfg,text,prompt),done,True)
+            if session != self.session:
+                return
+            if self.mirror:
+                for buf, value in [(self.source, text), (self.result, translated)]:
+                    buf.insert(buf.get_end_iter(), value + "\n")
+            if index is not None:
+                self.win.translated_caption(index, translated, musical)
+                self.win.translation_row.set_subtitle(self.stream_name + " · Listening")
+        self.start("Translating…", translate, done, True)
 
     def archive(self,action):
         term = self.term.get_text().strip()

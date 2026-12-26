@@ -7,6 +7,7 @@ class CaptionTiming:
         self.reset()
 
     def reset(self):
+        self.translated = set()
         self.origin = time.monotonic()
         self.starts = []
         self.pending = None
@@ -25,10 +26,14 @@ class CaptionTiming:
             self.starts.append(self.pending)
             self.pending = None
 
-    def lyrics(self, text):
+    def lyrics(self, text, mode="Original"):
         stamps = self.starts.copy()
         if self.pending is not None:
             stamps.append(self.pending)
+        # Both rows of a translated pair use the original audio timestamp.
+        stamps = [stamp for i, stamp in enumerate(stamps)
+                  for _ in range(int(mode != "Translation") +
+                                 int(mode != "Original" and i in self.translated))]
         lines = text.split("\n")
         if lines and not lines[-1]:
             lines.pop()

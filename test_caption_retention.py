@@ -31,6 +31,7 @@ class Retention(unittest.TestCase):
         from caption_export import CaptionTiming
         w = Mock(partial_start=0, closing=False, caption_timing=CaptionTiming())
         buf = grabber.Gtk.TextBuffer()
+        w.caption_view = grabber.CaptionView(buf, w.caption_timing)
         w.transcript.get_buffer.return_value = buf
         adj = w.caption_scroll.get_vadjustment.return_value
         adj.get_upper.return_value = adj.get_value.return_value = adj.get_page_size.return_value = 0

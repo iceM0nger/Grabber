@@ -18,7 +18,7 @@ from whisper_runtime import (BUNDLED, LABELS, WHISPER_CLI, environment,
                              find_whisper_models, preferred_index)
 import sys
 
-__version__ = "0.61.0"
+__version__ = "0.62.0"
 TITLE = "Grabber"
 SPOKEN = {"Auto · lock": "stable", "Auto · mixed": "auto", "English": "en",
           "Русский": "ru", "Български": "bg", "Deutsch": "de", "Français": "fr",
@@ -37,7 +37,8 @@ import cairo
 from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk
 from help_flow import diagram
 from follow_text import FollowText
-from ai_studio import Studio
+from ai_studio import Studio, LANGUAGES
+from caption_view import CaptionView, MODES
 from video_tools import VideoTools
 from update_settings import Updates
 from panel_meter import PanelMeter
@@ -370,6 +371,15 @@ class Grabber(Adw.ApplicationWindow):
         self.transcript = Gtk.TextView(editable=False, wrap_mode=Gtk.WrapMode.WORD_CHAR,
                                        left_margin=18, right_margin=18, top_margin=15, bottom_margin=15,
                                        pixels_below_lines=5, css_classes=["transcript"])
+        self.caption_view = CaptionView(self.transcript.get_buffer(), self.caption_timing)
+        self.caption_mode = Gtk.DropDown.new_from_strings(list(MODES))
+        self.caption_mode.set_tooltip_text("Show original captions, translations or both")
+        self.target = Gtk.DropDown.new_from_strings(list(LANGUAGES))
+        self.target.set_tooltip_text("Translate new phrases into this language")
+        controls = box()
+        controls.append(self.caption_mode)
+        controls.append(self.target)
+        self.translation_row = row(captions, "Show", controls, "Translate new phrases locally")
         self.caption_scroll = Gtk.ScrolledWindow(child=self.transcript, min_content_height=146,
                                                 vexpand=True)
         paper = Gtk.Overlay(child=self.caption_scroll, vexpand=True, css_classes=["paper"])
@@ -450,6 +460,12 @@ class Grabber(Adw.ApplicationWindow):
         if not self.models:
             self.live.set_subtitle("No Whisper model found. See Help for setup.")
         self.ai = Studio(self, ai_page, detect_monitor_source)
+        self.ai.language.bind_property("selected", self.target, "selected",
+            GObject.BindingFlags.BIDIRECTIONAL | GObject.BindingFlags.SYNC_CREATE)
+        self.caption_mode.connect("notify::selected", self.change_caption_mode)
+        self.ai.live.connect("toggled", self.sync_translation)
+        self.live.connect("notify::active", self.live_changed)
+        self.caption_mode.set_sensitive(self.live.get_active())
         self.caption_visibility(self.transcript.get_buffer())
         self.update_controls()
         self.tick_id = GLib.timeout_add(250, self.tick)
@@ -516,6 +532,32 @@ class Grabber(Adw.ApplicationWindow):
                 self.pump()
             self.update_pause()
 
+    def live_changed(self, *_):
+        self.caption_mode.set_sensitive(self.live.get_active())
+        if not self.live.get_active():
+            self.ai.live.set_active(False)
+
+    def sync_translation(self, *_):
+        if not self.ai.live.get_active():
+            self.caption_mode.set_selected(0)
+        elif self.caption_mode.get_selected() == 0:
+            self.caption_mode.set_selected(2)
+
+    def change_caption_mode(self, *_):
+        mode = MODES[self.caption_mode.get_selected()]
+        self.ai.live.set_active(mode != "Original")
+        if mode != "Original" and not self.ai.live.get_active():
+            self.caption_mode.set_selected(0)
+            return
+        self.caption_view.show(mode)
+        self.caption_visibility(self.transcript.get_buffer())
+
+    def translated_caption(self, index, text, musical):
+        if musical:
+            text = lyric_line(text)
+        self.partial_start += self.caption_view.insert(index, text)
+        self.caption_visibility(self.transcript.get_buffer())
+
     def clear_captions(self):
         self.ai.clear_live()
         self.follow_text.resume()
@@ -528,11 +570,11 @@ class Grabber(Adw.ApplicationWindow):
     def export_captions(self, extension):
         self.save_captions.popdown()
         buf = self.transcript.get_buffer()
-        text = buf.get_text(*buf.get_bounds(), True)
+        text = buf.get_text(*buf.get_bounds(), False)
         if not text:
             return
         # Freeze the text and timestamps together before opening the native dialog.
-        content = self.caption_timing.lyrics(text) if extension == ".lrc" else text
+        content = self.caption_timing.lyrics(text, self.caption_view.mode) if extension == ".lrc" else text
         name = f"Captions-{datetime.now():%Y-%m-%d_%H-%M-%S}{extension}"
         chooser = Gtk.FileDialog(title="Save current captions", initial_name=name)
         if self.directory().is_dir():
@@ -550,9 +592,12 @@ class Grabber(Adw.ApplicationWindow):
 
     def caption_visibility(self, buf):
         self.clear_button.set_sensitive(buf.get_char_count() > 0 or self.live.get_active())
-        self.save_captions.set_sensitive(buf.get_char_count() > 0)
-        self.waiting.set_visible(buf.get_char_count() == 0)
+        visible = (bool(self.caption_timing.translated) if self.caption_view.mode == "Translation"
+                   else buf.get_char_count() > 0)
+        self.save_captions.set_sensitive(visible)
+        self.waiting.set_visible(not visible)
         self.hint.set_text("Live captions paused." if self.live_paused else
+                           "Waiting for a completed phrase to translate…" if self.caption_view.mode == "Translation" else
                            "Play speech to see captions here." if self.live.get_active()
                            else "Live captions are off.")
 
@@ -623,7 +668,7 @@ class Grabber(Adw.ApplicationWindow):
             ("Music and lyrics", "Turn on ♪ Lyrics by Live captions to add musical notes to new lines and their TXT and LRC exports. This is formatting for songs. For speech leave it off. Choose a file or the last recording. Timed lyrics uses Whisper segment timestamps. Vocal lyrics uses isolated vocals. Recover gaps inserts vocal lines only where Whisper left a whole time range empty. Review before saving. Compare shows the two passes with − for original and + for isolated lines. Save result with a .lrc suffix for a timed track. Speaker labels are estimates, not identities."),
             ("Library and playlists", "Save text under a title and search by words. To open or delete a match, enter its number. Choose audio files one by one and use Add track with the same playlist name. Export M3U8 saves links to the original files."),
             ("Models", "Expand Modules and downloads. Install essentials sets up Chat, Vocals and Instruments, plus Speakers if the complete Pyannote model is available. Setup checks the Grabber models folder first, then ~/mnt/ai and its Ai-DATA mount. Remove leaves these model files intact. Install Chat for offline Mistral or Qwen, Vocals for Demucs, Instruments for sound classification, or Speakers after accepting the model terms. These require uv, disk space and an internet connection during setup. Remove deletes only the selected module or Ollama model."),
-            ("Translation","Choose a language, then Translate. For continuous translation, enable captions, choose an installed local Ollama model or llama.cpp server and turn on Live translation. Each completed phrase goes to that local server. Turn it off to resume other AI jobs."),
+            ("Translation","In Captions → Show, choose Original, Translation or Both. Pick the target language beside it. Completed phrases translate locally using the Chat module or the local server selected in AI. Both shows teal translations beneath the original. Translation hides untranslated speech. Save exports the visible languages with shared LRC timestamps. Choose Original to stop translating and use other AI tools."),
             ("Privacy", "Online chat is opt-in per request. Review the source first. A provider receives that text, your prompt and any listed chat history. AcoustID receives a fingerprint and duration. API keys stay in memory. Saved library entries remain in a local database until deleted."),
             ("Updates", "In Settings → Updates, check for updates and select the component to change. Stable, Nightly and Master apply to yt-dlp only. FFmpeg, FFplay and FFprobe update together. Choose CachyOS to copy the installed OS package or Development to compile an upstream snapshot. Channel changes check availability without installing anything. Model fingerprints identify file changes. Use the curved arrow to restore the previous local copy, or General to restore a Whisper runtime."),
             ("Select tracks", "Paste a link in Video Grabber and press Inspect. Open Video and Audio to select individual format IDs. Select a primary audio track to reveal Additional audio tracks when available. Tick any others to keep them in the same file. Enable Metadata & chapters for language labels when available. Choose MP4, MKV or WebM, then Merge & save. FFmpeg combines compatible streams without re-encoding. MKV accepts the widest range of codecs. A video that already includes sound uses its own audio."),
@@ -698,7 +743,7 @@ class Grabber(Adw.ApplicationWindow):
         buf = self.transcript.get_buffer()
         if buf.get_char_count() > self.partial_start:
             self.caption_timing.commit()
-            buf.insert(buf.get_end_iter(), "\n")
+            buf.insert_with_tags(buf.get_end_iter(), "\n", self.caption_view.original)
             self.partial_start = buf.get_char_count()
         if not self.live.get_active():
             self.live_paused = False
@@ -752,11 +797,12 @@ class Grabber(Adw.ApplicationWindow):
                                    kind == "final")
         buf.delete(buf.get_iter_at_offset(self.partial_start), buf.get_end_iter())
         if text:
-            buf.insert(buf.get_end_iter(), text + ("\n" if kind == "final" else ""))
+            line = text + ("\n" if kind == "final" else "")
+            buf.insert_with_tags(buf.get_end_iter(), line, self.caption_view.original)
         if kind == "final":
             self.partial_start = buf.get_char_count()
             if text:
-                self.ai.caption(raw_text)
+                self.ai.caption(raw_text, len(self.caption_timing.starts) - 1, text != raw_text)
 
     def enqueue(self, path):
         if not self.models or not shutil.which(WHISPER_CLI):

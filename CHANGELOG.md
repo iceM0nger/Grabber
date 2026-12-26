@@ -3,6 +3,12 @@
 Each release lists user-visible changes, newest first. Versions follow
 [Semantic Versioning](https://semver.org/). Dates use YYYY-MM-DD.
 
+## [0.62.0] - 2026-12-26
+
+### Added
+
+- Choose Original, Translation or Both for live captions in eight target languages. Save the visible lines to TXT or export both languages with matching LRC timestamps.
+
 ## [0.61.0] - 2026-12-24
 
 ### Added
