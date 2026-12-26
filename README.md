@@ -11,7 +11,7 @@
 <table align="center">
 <tr>
 <td align="center" width="210"><a href="https://github.com/iceM0nger"><img src="https://avatars.githubusercontent.com/u/11286566?v=4" width="88" alt="iceM0nger"><br><strong>iceM0nger</strong></a><br>Founder &amp; project lead<br><sub>Creator of Grabber</sub></td>
-<td align="center" width="210"><a href="docs/avatars/snippy.webp"><img src="docs/avatars/snippy.webp" width="88" alt="Snippy, the arctic fox"><br><strong>Snippy</strong></a><br>AI development &amp; design<br><sub>ChatGPT · OpenAI</sub></td>
+<td align="center" width="210"><a href="docs/avatars/snippy.webp"><img src="docs/avatars/snippy.webp" width="88" alt="Snippy, the arctic fox"><br><strong>Snippy</strong></a><br>AI code &amp; design<br><sub>ChatGPT · OpenAI</sub></td>
 <td align="center" width="210"><a href="docs/avatars/claude.webp"><img src="docs/avatars/claude.webp" width="88" alt="Claude, the amber star"><br><strong>Claude</strong></a><br>AI development<br><sub>Anthropic</sub></td>
 </tr>
 </table>
