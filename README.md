@@ -2,6 +2,7 @@
   <img src="io.github.snippy.Grabber.png" width="100" alt="Grabber app icon">
   <h1>Grabber</h1>
   <p>Record Linux desktop audio, translate live captions and combine the video and audio tracks you choose.</p>
+  <p>Created by <a href="https://github.com/iceM0nger"><strong>iceM0nger</strong></a> with AI contributors <strong>Snippy (ChatGPT)</strong> and <strong>Claude</strong>.</p>
   <p><a href="#live-translation">Live translation</a> · <a href="#get-started">Get started</a> · <a href="#gallery">Gallery</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="THANKS.md">Credits</a> · <a href="frostlion-taskmanager/">FrostLion Task Manager</a></p>
   <a href="docs/screenshots/audio.png"><img src="docs/screenshots/audio.png" width="620" alt="Grabber showing the live system output meter and scrolling captions"></a>
 </div>
@@ -85,4 +86,4 @@ GDK_BACKEND=x11 xvfb-run -a -s '-screen 0 1600x1400x24' python3 docs/capture.py
 
 [Report a bug](https://github.com/iceM0nger/Grabber/issues/new) with the Grabber version, desktop session and steps to reproduce. Remove private media, tokens and personal paths before sharing diagnostics.
 
-Built by [iceM0nger](https://github.com/iceM0nger) with help from Snippy. [Meet the projects behind Grabber →](THANKS.md)
+[Meet the contributors and projects behind Grabber →](THANKS.md)
