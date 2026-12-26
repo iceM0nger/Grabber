@@ -2,6 +2,12 @@
 
 Grabber started with a simple wish to capture what was playing on a Linux desktop. The meter, the first line of captions and the finished file each depend on work by other people. Thank you to the maintainers, researchers, translators, packagers and testers behind these projects.
 
+## Grabber contributors
+
+- **[iceM0nger](https://github.com/iceM0nger)** created Grabber and leads its development.
+- **Snippy (ChatGPT)** helped shape Grabber’s identity, design the interface and develop features such as live captions and translation.
+- **Claude** also contributed to Grabber’s development alongside iceM0nger and Snippy.
+
 ## From the desktop to a file
 
 - [PipeWire](https://pipewire.org/) and [PulseAudio](https://www.freedesktop.org/wiki/Software/PulseAudio/) provide the audio plumbing, monitor sources, Pulse compatibility and tools such as pactl.
