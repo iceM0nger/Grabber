@@ -1,16 +1,28 @@
 <div align="center">
-  <img src="io.github.snippy.Grabber.png" width="100" alt="Grabber app icon">
-  <h1>Grabber</h1>
+  <img src="io.github.snippy.Grabber.png" width="100" alt="Grabber and MORE ... app icon">
+  <h1>Grabber and MORE ...</h1>
   <p>Record Linux desktop audio, translate live captions and combine the video and audio tracks you choose.</p>
-  <p><a href="#live-translation">Live translation</a> · <a href="#get-started">Get started</a> · <a href="#gallery">Gallery</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="#contributors">Contributors</a> · <a href="THANKS.md">Credits</a> · <a href="frostlion-taskmanager/">FrostLion Task Manager</a></p>
+  <p><a href="#video-grabber-update">Video Grabber update</a> · <a href="#features">Features</a> · <a href="#live-translation">Live translation</a> · <a href="#get-started">Get started</a> · <a href="#gallery">Gallery</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="#contributors">Contributors</a> · <a href="THANKS.md">Credits</a> · <a href="frostlion-taskmanager/">FrostLion Task Manager</a></p>
   <a href="docs/screenshots/audio.png"><img src="docs/screenshots/audio.png" width="620" alt="Grabber showing the live system output meter and scrolling captions"></a>
 </div>
+
+## Video Grabber update
+
+**December 30, 2026 · Development preview v0.67.1**  
+The code on `main` is still v0.62.0 and uses KDE Spectacle for screen recording. These changes are in the local development build.
+
+- **Keep the preview moving.** Pressing **Record video** now starts a separate recorder on the existing PipeWire feed. This fixes the freeze that could leave you with a single frame.
+- **Save without a prompt.** Choose a screen, window or region, then click **Record video**. **Stop & Save** finishes a timestamped MKV in your Videos folder. Existing files are preserved. Preview recordings are video-only H.264 at 30 fps.
+- **Spot a stalled capture.** The timer counts recorded frames. If frames stop arriving, the preview shows **STALLED**. A one-frame clip stays marked as partial.
+- **Inspect YouTube tracks while watching.** Compare format IDs, codecs, bitrates and HDR information in the preview. Switch video streams and select audio tracks before downloading.
+
+The development build also adds **Argent Pulse 2**. Click its mirrored bass visualizer to go fullscreen and press **Esc** to return.
 
 ## Contributors
 
 <table align="center">
 <tr>
-<td align="center" width="210"><a href="https://github.com/iceM0nger"><img src="https://avatars.githubusercontent.com/u/11286566?v=4" width="88" alt="iceM0nger"><br><strong>iceM0nger</strong></a><br>Founder &amp; project lead<br><sub>Creator of Grabber</sub></td>
+<td align="center" width="210"><a href="https://github.com/iceM0nger"><img src="https://avatars.githubusercontent.com/u/11286566?v=4" width="88" alt="iceM0nger"><br><strong>iceM0nger</strong></a><br>Founder &amp; project lead<br><sub>Creator of Grabber and MORE ...</sub></td>
 <td align="center" width="210"><a href="docs/avatars/snippy.webp"><img src="docs/avatars/snippy.webp" width="88" alt="Snippy, the arctic fox"><br><strong>Snippy</strong></a><br>AI code &amp; design<br><sub>ChatGPT · OpenAI</sub></td>
 <td align="center" width="210"><a href="docs/avatars/claude.webp"><img src="docs/avatars/claude.webp" width="88" alt="Claude, the amber star"><br><strong>Claude</strong></a><br>AI development<br><sub>Anthropic</sub></td>
 </tr>
@@ -18,7 +30,7 @@
 
 ## Live translation
 
-**New in [0.62.0](CHANGELOG.md)** · Follow speech in its original language, read a translation, or compare the two as you listen. In **Captions → Show**, pick a view and a target language.
+Follow speech in its original language, read a translation, or compare the two as you listen. In **Captions → Show**, pick a view and a target language.
 
 | Original | Translation | Both |
 | --- | --- | --- |
@@ -29,6 +41,8 @@ Grabber translates each phrase after Whisper finishes it. In **Both**, the trans
 **Target languages** · Bulgarian, English, Russian, German, French, Spanish, Italian and Japanese. Changing the target affects new phrases.
 
 ## Features
+
+Available in [v0.62.0](CHANGELOG.md) on `main`.
 
 | Workspace | What you can do |
 | --- | --- |
@@ -51,8 +65,8 @@ On a CachyOS installation with Pala, run the following in a terminal.
 
 ```sh
 pala -S git python gtk4 libadwaita python-gobject python-cairo ffmpeg libpulse
-git clone https://github.com/iceM0nger/Grabber.git
-cd Grabber
+git clone https://github.com/iceM0nger/Grabber-and-MORE.git
+cd Grabber-and-MORE
 python3 grabber.py
 ```
 
@@ -93,6 +107,6 @@ Run `python3 release.py check` to verify version metadata, `python3 -m unittest`
 GDK_BACKEND=x11 xvfb-run -a -s '-screen 0 1600x1400x24' python3 docs/capture.py
 ```
 
-[Report a bug](https://github.com/iceM0nger/Grabber/issues/new) with the Grabber version, desktop session and steps to reproduce. Remove private media, tokens and personal paths before sharing diagnostics.
+[Report a bug](https://github.com/iceM0nger/Grabber-and-MORE/issues/new) with the Grabber version, desktop session and steps to reproduce. Remove private media, tokens and personal paths before sharing diagnostics.
 
 [Meet the contributors and projects behind Grabber →](THANKS.md)
